@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use Cavera, please cite the software version used in your analysis."
+title: "Cavera: Calcium Imaging & Neural Dynamics"
+type: software
+authors:
+  - family-names: Uzair
+    given-names: Mohammad
+version: "0.7.2"
+url: "https://muzair20.github.io/Cavera-Web/"
+repository-code: "https://github.com/MUzair20/Cavera-Web"
+abstract: "Browser-based research software for calcium imaging ROI trace analysis, stimulus alignment, descriptive comparisons and scientific visualization."
+keywords:
+  - calcium imaging
+  - neural dynamics
+  - fluorescence
+  - somatosensation
+  - scientific visualization

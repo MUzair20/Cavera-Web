@@ -1,0 +1,21 @@
+# Cavera Web release history
+
+Research beta. This history summarizes the reported development milestones; it is not an independently audited Git history.
+
+| Version | Main changes |
+|---|---|
+| 0.7.2 | Multi-line fluorescence branding; collapsible synthetic examples |
+| 0.7.1 | IndexedDB session recovery; module typography |
+| 0.7.0 | Synthetic examples, regression tests and deployment staging |
+| 0.6.0 | Portable projects, metadata, methods and HTML review reports |
+| 0.5.1 | Control comparison, timing-dependent controls and graph proportions |
+| 0.5.0 | Stimulus alignment, batch screening and response panels |
+| 0.4.0 | Figure Studio and figure exports |
+| 0.3.0 | Multiple workspaces, navigation and contextual help |
+| 0.2.0 | Shared engine packaging and automated build checks |
+| 0.1.1 | Browser Excel dependency initialization fix |
+| 0.1.0 | Initial browser prototype |
+
+## Deployment maintenance
+
+A manually triggered GitHub Actions publishing workflow has been configured and successfully executed. It is a deployment infrastructure change, not a new application version. End-to-end publication of a changed version remains to be verified.
