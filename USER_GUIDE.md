@@ -1,6 +1,6 @@
 # Cavera Web — User guide
 
-Version 0.7.2 · Research beta
+Version 0.7.3 · Research beta
 
 ## 1. Start an analysis
 

@@ -5,7 +5,7 @@ type: software
 authors:
   - family-names: Uzair
     given-names: Mohammad
-version: "0.7.2"
+version: "0.7.3"
 url: "https://muzair20.github.io/Cavera-Web/"
 repository-code: "https://github.com/MUzair20/Cavera-Web"
 abstract: "Browser-based research software for calcium imaging ROI trace analysis, stimulus alignment, descriptive comparisons and scientific visualization."

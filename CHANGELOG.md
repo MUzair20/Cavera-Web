@@ -4,6 +4,7 @@ Research beta. This history summarizes the reported development milestones; it i
 
 | Version | Main changes |
 |---|---|
+| 0.7.3 | Interactive About center, compact theme switch and documentation deployment |
 | 0.7.2 | Multi-line fluorescence branding; collapsible synthetic examples |
 | 0.7.1 | IndexedDB session recovery; module typography |
 | 0.7.0 | Synthetic examples, regression tests and deployment staging |
