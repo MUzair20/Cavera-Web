@@ -83,6 +83,13 @@ This research beta is not comprehensively validated. Compare important results w
 
 Developer: Mohammad Uzair. Report reproducible issues with software version, browser version, analysis settings and synthetic examples; do not attach confidential recordings to public issue trackers.
 
-## Multi-stimulus comparison (Web 0.8.0)
+## Multi-stimulus comparison (Web 0.8.1)
 
 Import one recording per stimulus condition (for example Brush, Heat, Cold and Pressure). Rename each condition and enter its actual stimulus onset times in seconds, pre/post windows, baseline window, threshold, minimum valid trials and excluded trial numbers. Select recordings and ROIs, choose a common signal and normalization, and confirm that ROI labels identify the same cells across recordings. Calculate, then choose a heatmap metric or a single-ROI response plot. Export the trial table and condition summary separately. Missing ROIs remain NA, not zero. Compare equivalent windows and screening criteria; latency averages include detected crossings only. AUC uses the selected normalized signal, so F/F0 includes its baseline offset. SD/SEM on traces describe trials, not animals. This module is descriptive and does not establish sensory selectivity or statistical significance. Save a portable project to preserve settings and recordings.
+
+## Sensory selectivity
+
+Calculate multi-stimulus results, then choose a minimum mean peak increase (relative fluorescence units). Each condition must satisfy its own trial threshold, probability and minimum valid trial count. Missing or insufficient conditions prevent definitive selectivity classification. Review automatic candidates manually; reviews do not change automatic plots. Export classifications separately. UpSet counts exclude incomplete ROIs; population percentages include them. Regular timing generates onsets; manual timing accepts numeric TXT/CSV without headers.
+
+### Multi-stimulus panel layout (0.8.2)
+Shared Y-axis scale is enabled by default for amplitude comparison. Disable it to inspect small responses independently. Panel height expands to avoid overlapping labels, including during static export.

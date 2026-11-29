@@ -150,7 +150,7 @@ def multi_calculate(config):
     results=(traces,summary); settings=c
     return json.dumps([json.loads(detail.to_json(orient='records')),json.loads(summary.to_json(orient='records'))])
 
-def multi_figure(kind,error,roi):
+def multi_figure(kind,error,roi,shared=True):
     import numpy as np
     import plotly.graph_objects as go
     from plotly.subplots import make_subplots
@@ -160,17 +160,62 @@ def multi_figure(kind,error,roi):
         key=metrics[kind]; z=[[s.loc[(s.condition==n)&(s.ROI==r),key].iloc[0] for n in names] for r in rois]
         f=go.Figure(go.Heatmap(x=names,y=[str(r) for r in rois],z=z,colorscale='Viridis',hoverongaps=False,zmin=0 if key=='response_probability' else None,zmax=1 if key=='response_probability' else None)); f.update_layout(yaxis_title='ROI ID',height=max(380,min(1000,25*len(rois)+160)))
     else:
-        panels=kind=='Individual ROI response panels'; f=make_subplots(rows=(len(names)+1)//2,cols=2,subplot_titles=names,shared_yaxes=True) if panels else go.Figure()
+        panels=kind=='Individual ROI response panels'
+        cols=min(2,len(names)); nr=(len(names)+cols-1)//cols
+        f=make_subplots(rows=nr,cols=cols,subplot_titles=names,vertical_spacing=min(.14,.35/max(1,nr-1)),horizontal_spacing=.13,shared_yaxes='all' if shared else False) if panels else go.Figure()
+        from plotly.colors import qualitative
+        colors=qualitative.Safe
         for i,n in enumerate(names):
             if roi not in traces[n]: continue
             g,a,_=traces[n][roi]
             if not len(a): continue
             m=a.mean(axis=0); sd=a.std(axis=0,ddof=1) if len(a)>1 else None
             if sd is not None and error=='SEM': sd=sd/np.sqrt(len(a))
-            kw=dict(row=i//2+1,col=i%2+1) if panels else {}
+            kw=dict(row=i//cols+1,col=i%cols+1) if panels else {}
+            color=colors[i%len(colors)]
             if sd is not None and error!='None':
-                f.add_scatter(x=g.tolist()+g[::-1].tolist(),y=(m+sd).tolist()+(m-sd)[::-1].tolist(),fill='toself',line=dict(width=0),opacity=.18,showlegend=False,hoverinfo='skip',**kw)
-            f.add_scatter(x=g.tolist(),y=m.tolist(),name=n,mode='lines',**kw)
-        f.add_vline(x=0,line_dash='dash'); f.update_xaxes(title_text='Time relative to stimulus (s)'); f.update_yaxes(title_text=method); f.update_layout(height=max(420,260*((len(names)+1)//2)) if panels else 450)
+                f.add_scatter(x=g.tolist()+g[::-1].tolist(),y=(m+sd).tolist()+(m-sd)[::-1].tolist(),fill='toself',fillcolor=color,line=dict(width=0),opacity=.18,showlegend=False,hoverinfo='skip',meta='uncertainty',legendgroup=n,**kw)
+            f.add_scatter(x=g.tolist(),y=m.tolist(),name=n,mode='lines',line=dict(color=color),legendgroup=n,showlegend=not panels,**kw)
+        f.add_vline(x=0,line_dash='dash',exclude_empty_subplots=False)
+        if panels:
+            f.update_layout(height=nr*300+100,margin=dict(l=80,r=35,t=90,b=85),meta={'cavera_multi_panels':True,'rows':nr})
+            for i,n in enumerate(names):
+                r,c=divmod(i,cols)
+                f.update_xaxes(title_text='Time relative to stimulus (s)' if i+cols>=len(names) else '',row=r+1,col=c+1)
+                f.update_yaxes(title_text=method if c==0 else '',showticklabels=True,row=r+1,col=c+1)
+                if roi not in traces[n] or not len(traces[n][roi][1]):
+                    f.add_annotation(text='No valid trials',showarrow=False,row=r+1,col=c+1,xref='x domain',yref='y domain',x=.5,y=.5)
+        else:
+            f.update_xaxes(title_text='Time relative to stimulus (s)'); f.update_yaxes(title_text=method); f.update_layout(height=450)
     f.update_layout(title=kind+(' | ROI '+str(roi) if kind not in metrics else ''),template='plotly_white')
+    return f.to_json()
+
+from analysis.selectivity import classify
+
+def multi_classification(amplitude):
+    traces, summary=results
+    return json.dumps(classify(json.loads(summary.to_json(orient='records')),list(traces),settings['rois'],settings['method'],float(amplitude)))
+
+def multi_classification_figure(kind, amplitude):
+    from collections import Counter
+    import plotly.graph_objects as go
+    from plotly.subplots import make_subplots
+    data=json.loads(multi_classification(amplitude)); names=list(results[0])
+    if kind=='Population classification':
+        counts=Counter(r['category'] for r in data)
+        f=go.Figure(go.Bar(x=list(counts),y=[100*n/len(data) for n in counts.values()],customdata=list(counts.values()),hovertemplate='%{x}: %{y:.1f}% (%{customdata} ROIs)<extra></extra>'))
+        f.update_yaxes(title='Percent of selected ROIs')
+    elif kind=='Classification heatmap':
+        f=go.Figure(go.Heatmap(x=names,y=[str(r['ROI']) for r in data],z=[[{'Below criterion':0,'Detected':1,'Insufficient data':None}[r['states'][n]] for n in names] for r in data],zmin=0,zmax=1,colorscale=[[0,'#b8c5ce'],[.49,'#b8c5ce'],[.5,'#158e91'],[1,'#158e91']],colorbar=dict(tickvals=[0,1],ticktext=['Below criterion','Detected']),hoverongaps=False))
+    else:
+        counts=Counter(tuple(n for n in names if r['states'][n]=='Detected') for r in data if not r['missing'])
+        combos=list(counts); x=list(range(len(combos)))
+        f=make_subplots(rows=2,cols=1,shared_xaxes=True,row_heights=[.6,.4])
+        f.add_bar(x=x,y=list(counts.values()),row=1,col=1,showlegend=False)
+        for i,c in enumerate(combos):
+            f.add_scatter(x=[i]*len(names),y=names,mode='markers',marker=dict(color=['#158e91' if n in c else '#c5cbd0' for n in names]),showlegend=False,row=2,col=1)
+            if len(c)>1: f.add_scatter(x=[i]*len(c),y=list(c),mode='lines',line=dict(color='#158e91'),showlegend=False,row=2,col=1)
+        f.update_xaxes(showticklabels=False); f.update_yaxes(title='ROI count',row=1,col=1)
+        f.add_annotation(text=f'Incomplete ROIs excluded: {sum(bool(r["missing"]) for r in data)}',xref='paper',yref='paper',x=0,y=1.12,showarrow=False)
+    f.update_layout(title=kind+' (automatic candidates)',height=500,template='plotly_white')
     return f.to_json()

@@ -1,3 +1,11 @@
+## Web 0.8.2
+
+- Improve multi-stimulus subplot spacing, shared Y scales, condition colors and figure export height.
+
+## Web 0.8.1
+
+- Added descriptive sensory classification, overlap plots, review and regular timing.
+
 # Web 0.7.4
 
 - Added Windows desktop beta release link. Desktop package requires separate Windows build and testing.

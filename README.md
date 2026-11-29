@@ -5,7 +5,7 @@ Explore · Quantify · Visualize
 
 [Launch Cavera Web](https://muzair20.github.io/Cavera-Web/) | [User guide](USER_GUIDE.md) | [Citation](CITATION.cff) | [Release history](CHANGELOG.md)
 
-**Version:** Web 0.8.0 — research beta
+**Version:** Web 0.8.2 — research beta
 
 Cavera is a browser-based platform for exploring, quantifying and visualizing ROI fluorescence traces from calcium imaging experiments. It is designed for biologists studying neural and cellular dynamics, including sensory stimulation and treatment comparisons.
 
@@ -46,7 +46,7 @@ Software development was assisted by OpenAI ChatGPT. Cavera builds on Python, Nu
 
 ## Citation
 
-Uzair, M. (2026). *Cavera: Calcium Imaging & Neural Dynamics* (Web version 0.8.0) [Computer software, research beta]. https://muzair20.github.io/Cavera-Web/
+Uzair, M. (2026). *Cavera: Calcium Imaging & Neural Dynamics* (Web version 0.8.2) [Computer software, research beta]. https://muzair20.github.io/Cavera-Web/
 
 See `CITATION.cff` for machine-readable citation metadata. Cite the version actually used in your analysis. No DOI or peer-reviewed software publication is claimed.
 
@@ -54,6 +54,6 @@ See `CITATION.cff` for machine-readable citation metadata. Cite the version actu
 
 A software license has not yet been selected. Public availability does not itself grant permission to redistribute or modify the software. Third-party components remain subject to their own licenses.
 
-### Multi-stimulus comparison (Web 0.8.0)
+### Multi-stimulus comparison (Web 0.8.2)
 
 Compare matched neuronal ROI responses across separate stimulus recordings using condition-specific onset times, baseline windows and descriptive response criteria. Missing ROIs remain missing. See the user guide for limitations. The Windows portable edition remains a separate release.
