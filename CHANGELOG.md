@@ -24,3 +24,9 @@ Research beta. This history summarizes the reported development milestones; it i
 ## Deployment maintenance
 
 A manually triggered GitHub Actions publishing workflow has been configured and successfully executed. It is a deployment infrastructure change, not a new application version. End-to-end publication of a changed version remains to be verified.
+
+## Web 0.8.0
+
+- Added matched-ROI multi-stimulus comparison with per-recording timing and screening settings, condition heatmaps and mean response plots.
+- Added direct Windows portable download and separate release history link.
+- Added synthetic regression tests for missing ROIs, response metrics and identity safeguards.
