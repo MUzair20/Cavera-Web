@@ -1,3 +1,7 @@
+# Web 0.7.4
+
+- Added Windows desktop beta release link. Desktop package requires separate Windows build and testing.
+
 # Cavera Web release history
 
 Research beta. This history summarizes the reported development milestones; it is not an independently audited Git history.
