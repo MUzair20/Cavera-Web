@@ -4,11 +4,11 @@ const recoveryEnabled=$('autoRecovery'), recoveryInterval=$('backupInterval');
 recoveryEnabled.checked=localStorage.getItem('caveraRecovery')!=='false';
 recoveryInterval.value=localStorage.getItem('caveraRecoveryInterval')||'15';
 if(!recoveryInterval.value)recoveryInterval.value='15';
-function recoveryMessage(msg){$('recoveryStatus').textContent=(navigator.onLine?'':'Offline · ')+msg;}
+function recoveryMessage(msg){$('recoveryStatus').textContent=(navigator.onLine?'':'Offline · ')+msg;if($('recoveryPrompt').open)$('recoveryDialogStatus').textContent=msg;}
 function openRecovery(){return new Promise((resolve,reject)=>{let r=indexedDB.open('cavera-local-recovery',1);r.onupgradeneeded=()=>r.result.createObjectStore('sessions');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('Recovery database blocked'));});}
 function recoveryTransaction(mode,operation){return new Promise((resolve,reject)=>{let tx=recoveryDB.transaction('sessions',mode),r=operation(tx.objectStore('sessions'));tx.oncomplete=()=>resolve(r.result);tx.onabort=tx.onerror=()=>reject(tx.error||r.error||Error('Recovery transaction failed'));});}
 async function saveRecovery(){if(!recoveryAllowed||!recoveryEnabled.checked||!ready||busy||recoveryPending||recoveryWriting)return;recoveryWriting=true;try{let p=snapshot(),f=fingerprint(p);if(f===window.recoveryFingerprint)return;recoveryMessage('Saving locally…');await recoveryTransaction('readwrite',s=>s.put({savedAt:new Date().toISOString(),project:p},'latest'));window.recoveryFingerprint=f;recoveryMessage('Recovery saved locally at '+new Date().toLocaleTimeString());}catch(e){recoveryMessage('Recovery failed: '+e.message+' — save a .cavera project.');}finally{recoveryWriting=false;}}
-function setRecoveryPrompt(show){$('recoveryPrompt').hidden=!show;for(const id of ['home','workspace','nav','workspaceList','newWorkspace'])$(id).inert=show;}
+function setRecoveryPrompt(show){const d=$('recoveryPrompt');if(show&&!d.open)d.showModal();else if(!show&&d.open)d.close();for(const id of ['home','workspace','nav','workspaceList','newWorkspace','selectWorkspaces','bulkActions'])$(id).inert=show;}
 function scheduleRecovery(){clearTimeout(recoveryTimer);recoveryTimer=setTimeout(saveRecovery,500);}
 let periodic;function resetPeriodic(){clearInterval(periodic);periodic=setInterval(saveRecovery,Number(recoveryInterval.value)*1000);}
 async function clearRecovery(){if(!recoveryAllowed)return;while(recoveryWriting)await new Promise(r=>setTimeout(r,50));await recoveryTransaction('readwrite',s=>s.delete('latest'));window.recoveryFingerprint=null;}
@@ -20,3 +20,5 @@ for(const event of ['input','change','click'])document.addEventListener(event,sc
 window.addEventListener('online',()=>{recoveryMessage('Online · local recovery available');scheduleRecovery();});window.addEventListener('offline',()=>{recoveryMessage('Offline · keep this page open');scheduleRecovery();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveRecovery();});
 if(ready)window.recoveryStart();
+
+$('recoveryPrompt').addEventListener('cancel',e=>e.preventDefault());

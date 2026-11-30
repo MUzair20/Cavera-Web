@@ -1,3 +1,21 @@
+## Web 0.8.7
+
+- Continuous recording activity quantification, six graph choices, synthetic example, optional smoothing, consistent thresholds and Methods documentation.
+
+## Web 0.8.5.1
+
+- Correct stimulus frame mapping, timing preview, no-valid-trial diagnostics and manual raw thresholds.
+- Improve contributor cards, citation formats and mathematical methods.
+
+## Web 0.8.5
+
+- Automatic trial thresholds and PSTH markers in stimulus-evoked analysis.
+- Frame timing conversion, startup indicator and contributor credits.
+
+## Web v0.8.4 — Scientific guidance
+
+- Contextual stimulus help, screening input validation, calculation progress and readable error dialogs.
+
 ## Web 0.8.2
 
 - Improve multi-stimulus subplot spacing, shared Y scales, condition colors and figure export height.
@@ -38,3 +56,13 @@ A manually triggered GitHub Actions publishing workflow has been configured and 
 - Added matched-ROI multi-stimulus comparison with per-recording timing and screening settings, condition heatmaps and mean response plots.
 - Added direct Windows portable download and separate release history link.
 - Added synthetic regression tests for missing ROIs, response metrics and identity safeguards.
+
+## Web 0.8.3
+Workspace management and documentation refinements.
+
+## Web 0.8.6 — Stacked traces and Figure Studio
+
+Stacked ROI traces display imported signals (first included recording in interval analysis), with display-only centering and shared amplitude spacing. Stimulus analysis adds trial-specific threshold markers. Scale bars use seconds and imported signal units. Recording frame numbers require an explicit Frame column; seconds remain the default. Figure Studio has contextual controls and optional titles. Enlarge within the page or open a linked figure tab; keep the original workspace open. The separate tab supports PNG download.
+
+## 0.8.8
+- Longitudinal multi-stimulus design, recording metadata, explicit ROI mapping, descriptive progression and daily classification.

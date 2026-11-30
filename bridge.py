@@ -32,6 +32,9 @@ def calculate(config):
 
 def figure(kind,error,dark):
     rr,c,ref,post=settings
+    if kind=="Stacked ROI traces":
+        from visualization.stacked import stacked
+        return stacked(rr[0],c["channel"],c["rois"],[],{},"Raw",0).to_json()
     idx=next((i for i,r in enumerate(rr) if r is ref),None)
     f=build_figure(rr,results,c['channel'],c['method'],kind,confirmed=c['confirmed'],post_index=idx,post_start=post,error=error,dark=dark)
     return f.to_json()
@@ -58,22 +61,79 @@ from analysis.batch_stimulus import batch
 from visualization.stimulus_plots import build_stimulus
 from analysis.normalization import signals
 
+def stimulus_timing(record, values, units):
+    import numpy as np
+    r=records[int(record)]; t=r.data.Time.to_numpy(float)
+    v=np.asarray(json.loads(values),float)
+    if not len(v) or not np.isfinite(v).all() or np.any(np.diff(v)<=0):
+        raise ValueError('Stimulus times must be finite, unique and increasing.')
+    if units=='Recording frame numbers':
+        cols=[c for c in r.data.columns if c.lower()=='frame']
+        if len(cols)!=1: raise ValueError('No reliable Frame column; use seconds.')
+        frames=r.data[cols[0]].to_numpy(float)
+        if not np.isfinite(frames).all() or np.any(frames!=np.floor(frames)) or np.any(np.diff(frames)<=0): raise ValueError('Invalid frame labels; use seconds.')
+        lookup=dict(zip(frames,t))
+        if any(x not in lookup for x in v): raise ValueError('Stimulus frame missing or outside recording.')
+        v=np.array([lookup[x] for x in v])
+    elif units!='Seconds':
+        base=1 if units=='Frames (one-based)' else 0
+        if np.any(v!=np.floor(v)) or np.any(v<base): raise ValueError('Invalid frame timing: enter whole frame numbers.')
+        cols=[c for c in r.data.columns if c.lower()=='frame']
+        if cols:
+            frames=r.data[cols[0]].to_numpy(float)
+            if not np.isfinite(frames).all() or np.any(np.diff(frames)<=0): raise ValueError('Invalid recording frame labels.')
+            if frames[0] not in (0,1): raise ValueError('Frame labels do not start at zero or one; use seconds.')
+            labels=frames-frames[0]+base
+            lookup=dict(zip(labels,t))
+            if any(x not in lookup for x in v): raise ValueError('Stimulus frame missing or outside recording.')
+            v=np.array([lookup[x] for x in v])
+        else:
+            idx=v.astype(int)-base
+            if np.any(idx>=len(t)): raise ValueError('Stimulus frame outside recording.')
+            v=t[idx]
+    return json.dumps(dict(times=v.tolist(),start=float(t[0]),end=float(t[-1]),fps=float(1/np.median(np.diff(t)))))
+
 def stimulus_calculate(config):
     global results, settings
     results=None; settings=None
     c=json.loads(config)
-    if c['method'] not in ('F/F0','Delta F/F0'): raise ValueError('Choose normalized fluorescence for screening.')
+    if c['method'] not in ('F/F0','Delta F/F0','Raw'): raise ValueError('Choose normalized fluorescence for screening.')
     if not 0<c['threshold'] or not 0<=c['probability']<=100: raise ValueError('Invalid screening criteria.')
     r=records[c['record']]
     threshold=c['threshold']/100+(1 if c['method']=='F/F0' else 0)
-    trials,summary=batch(r,c['channel'],c['rois'],c['times'],c['pre'],c['post'],c['baseline'],c['method'],threshold,c['excluded'],c['probability']/100,c['minimum'])
+    trials,summary=batch(r,c['channel'],c['rois'],c['times'],c['pre'],c['post'],c['baseline'],c['method'],threshold,c['excluded'],c['probability']/100,c['minimum'],c.get('detection'))
     results=(trials,summary); settings=c
     import pandas as pd
     detail=pd.concat([d.assign(ROI=roi) for roi,(_,_,d) in trials.items()],ignore_index=True)
     return json.dumps([json.loads(detail.to_json(orient='records')),json.loads(summary.to_json(orient='records'))])
 
 def stimulus_figure(kind,error,roi,columns,shared,show_trials):
-    return build_stimulus(*results,roi,settings['method'],kind,error,columns,shared,show_trials).to_json()
+    if kind=='Stacked ROI traces':
+        from visualization.stacked import stacked
+        r=records[settings['record']]
+        return stacked(r,settings['channel'],settings['rois'],settings['times'],results[0],settings['method'],settings['post']).to_json()
+    if kind=='Full-length ROI panels':
+        from plotly.subplots import make_subplots
+        import numpy as np
+        rr=records[settings['record']]; t=rr.data.Time.to_numpy(float); sig=signals(rr,settings['channel']); ids=settings['rois']; cols=min(max(1,columns),len(ids)); nr=(len(ids)+cols-1)//cols
+        f=make_subplots(rows=nr,cols=cols,subplot_titles=[f'ROI {r}' for r in ids],vertical_spacing=min(.12,.5/nr))
+        for i,r in enumerate(ids):
+            kw=dict(row=i//cols+1,col=i%cols+1); f.add_scatter(x=t,y=sig[r].to_numpy(float),name=f'ROI {r}',showlegend=False,**kw)
+            for onset in settings['times']: f.add_vline(x=onset,line_color='red',**kw)
+            f.update_xaxes(title_text='Time (s)' if i+cols>=len(ids) else '',**kw); f.update_yaxes(title_text='Imported signal' if i%cols==0 else '',**kw)
+        f.update_layout(title='Full-length imported ROI traces',meta={'cavera_multi_panels':True,'rows':nr}); return f.to_json()
+    f=build_stimulus(*results,roi,settings['method'],kind,error,columns,shared,show_trials)
+    if settings.get('detection',{}).get('mode')=='Automatic' and kind in ('ROI mean panels','Trial overlay'):
+        import numpy as np
+        valid={r:v for r,v in results[0].items() if len(v[1])}
+        chosen=list(valid) if kind=='ROI mean panels' else [roi if roi in valid else next(iter(valid))]
+        cols=min(max(1,columns),len(valid))
+        for i,r in enumerate(chosen):
+            g,a,d=valid[r]; thr=d.loc[d.status=='Included','threshold'].mean(); m=a.mean(axis=0); hit=(g>0)&(m>thr)
+            kw=dict(row=i//cols+1,col=i%cols+1) if kind=='ROI mean panels' else {}
+            f.add_scatter(x=g[hit],y=m[hit],mode='markers',marker=dict(color='red',size=6),name='Above threshold',meta='response_marker',showlegend=False,**kw)
+            f.add_hline(y=thr,line_color='red',line_dash='dash',name='threshold',**kw)
+    return f.to_json()
 
 def stimulus_preview(record,channel,roi):
     r=records[record]
@@ -219,3 +279,81 @@ def multi_classification_figure(kind, amplitude):
         f.add_annotation(text=f'Incomplete ROIs excluded: {sum(bool(r["missing"]) for r in data)}',xref='paper',yref='paper',x=0,y=1.12,showarrow=False)
     f.update_layout(title=kind+' (automatic candidates)',height=500,template='plotly_white')
     return f.to_json()
+
+# Activity is a separate calculation mode within continuous recording.
+def activity_calculate(config):
+    global results,settings
+    import pandas as pd
+    from analysis.activity import quantify
+    c=json.loads(config); results=None; settings=None; detail=[]; traces={}
+    if not c['included'] or not c['rois']: raise ValueError('Select recordings and ROIs.')
+    for idx in c['included']:
+        r=records[idx]; sig=signals(r,c['channel'])
+        for roi in c['rois']:
+            if roi not in sig: continue
+            q=quantify(r.data.Time,sig[roi],**c['activity']); traces[(idx,roi)]=q
+            detail.append(dict(recording=idx,label=r.label,ROI=roi,**q['metrics']))
+    if not detail: raise ValueError('No selected ROI measurements.')
+    df=pd.DataFrame(detail); metrics=['time_above_s','percent_above','auc_above','maximum','mean']
+    pop=df.melt(id_vars=['recording','label','ROI'],value_vars=metrics,var_name='metric',value_name='value').groupby(['recording','label','metric'],sort=False).value.agg(['count','mean','std','sem']).reset_index()
+    results=(df,pop,traces); settings=c
+    return json.dumps([json.loads(d.to_json(orient='records')) for d in (df,pop)])
+
+def activity_figure(kind,error,record,roi):
+    import plotly.graph_objects as go
+    import numpy as np
+    df,pop,traces=results
+    f=go.Figure()
+    if kind=='Activity trace':
+        q=traces.get((record,roi))
+        if q is None: raise ValueError('Select a recording and ROI with activity results.')
+        x=q['time']; y=q['filtered']; th=q['threshold']; active=q['active']
+        f.add_scatter(x=x.tolist(),y=(th+q['above']).tolist(),mode='lines',line=dict(width=0),showlegend=False,hoverinfo='skip',meta='activityShadeBase')
+        f.add_scatter(x=x.tolist(),y=[float(th)]*len(x),mode='lines',line=dict(width=0),fill='tonexty',fillcolor='rgba(100,185,240,0.45)',name='Area above threshold',meta='activityShade')
+        f.add_scatter(x=x.tolist(),y=y.tolist(),mode='lines',line=dict(color='#d94848'),name='Filtered signal' if settings['activity'].get('cutoff') is not None else 'Imported signal',meta='activityTrace')
+        f.add_scatter(x=x.tolist(),y=[float(v) if a else None for v,a in zip(y,active)],mode='lines+markers',marker=dict(size=3),line=dict(color='#245edb'),name='Above threshold',meta='activityActive')
+        f.add_hline(y=th,line_dash='dash',name='threshold'); f.update_layout(xaxis_title='Time (s)',yaxis_title='Imported fluorescence units',meta={'cavera_activity':True})
+    else:
+        metric={'Activity AUC':'auc_above','Time above threshold':'time_above_s','Active percentage':'percent_above','Maximum amplitude':'maximum','Mean amplitude':'mean'}[kind]
+        for idx,d in df.groupby('recording',sort=False):
+            label=f'{d.label.iloc[0]} ({idx+1})'; p=pop[(pop.recording==idx)&(pop.metric==metric)].iloc[0]
+            val=p['std' if error=='SD' else 'sem']; f.add_bar(x=[label],y=[p['mean']],name='Mean '+label,error_y=dict(array=[float(val) if np.isfinite(val) else None],visible=error!='None'))
+            f.add_scatter(x=[label]*len(d),y=d[metric].tolist(),text=['ROI '+str(r) for r in d.ROI],mode='markers',name='ROI values',showlegend=False)
+        f.update_layout(xaxis_title='Recording',yaxis_title={'auc_above':'Fluorescence × s','time_above_s':'Seconds','percent_above':'%','maximum':'Imported fluorescence units','mean':'Imported fluorescence units'}[metric])
+    f.update_layout(title=kind); return f.to_json()
+
+def longitudinal_calculate(config):
+    global results,settings
+    from analysis.longitudinal import longitudinal
+    c=json.loads(config); results=None; settings=None
+    results=longitudinal(records,c); settings=c
+    return json.dumps([json.loads(d.to_json(orient='records')) for d in results])
+
+def longitudinal_figure(kind,error,metric):
+    from analysis.longitudinal import progression,daily_classes
+    import plotly.graph_objects as go
+    import numpy as np
+    d=results[1]; f=go.Figure()
+    if kind=='Daily sensory classification':
+        if not settings['sameStim']: raise ValueError('Confirm same cells across stimuli first.')
+        import pandas as pd
+        a=pd.DataFrame(daily_classes(d,settings['method'],settings.get('amplitude',.1)))
+        for (animal,fov,cat),g in a.groupby(['animal','fov','category']):
+            n=g.groupby('day').size(); f.add_scatter(x=n.index.tolist(),y=n.tolist(),mode='lines+markers',name=f'{animal}/{fov}: {cat}')
+        f.update_layout(yaxis_title='ROI count')
+    elif kind=='Daily response heatmap':
+        for (animal,fov),g in d.groupby(['animal','fov']):
+            p=g.pivot_table(index='condition',columns='day',values=metric); f.add_heatmap(x=p.columns.tolist(),y=p.index.tolist(),z=p.values.tolist(),name=f'{animal}/{fov}',visible=len(f.data)==0)
+        if len(f.data)>1: f.update_layout(updatemenus=[dict(buttons=[dict(label=t.name,method='update',args=[{'visible':[i==j for j in range(len(f.data))]}]) for i,t in enumerate(f.data)])])
+    else:
+        matched=kind=='Matched neuron progression'
+        if matched and not settings['sameDay']: raise ValueError('Confirm same cells across days first.')
+        keys=['animal','fov','condition']+(['cell'] if matched else [])
+        for key,g in d.groupby(keys):
+            if matched: s=g.set_index('day')[metric].sort_index(); e=None
+            else:
+                a=g.groupby('day')[metric].agg(['mean','std','count']); s=a['mean']; e=a['std'] if error=='SD' else a['std']/np.sqrt(a['count']) if error=='SEM' else None
+            days=sorted(d[(d.animal==key[0])&(d.fov==key[1])].day.unique()); s=s.reindex(days)
+            f.add_scatter(x=days,y=s.tolist(),mode='lines+markers',connectgaps=False,name=' / '.join(map(str,key)),error_y=dict(array=e.reindex(days).tolist(),visible=True) if e is not None else None)
+        f.update_layout(yaxis_title=metric)
+    f.update_layout(title=kind,xaxis_title='Experimental day'); return f.to_json()
