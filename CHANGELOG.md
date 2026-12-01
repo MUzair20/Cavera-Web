@@ -1,74 +1,147 @@
-## 0.8.8.2
-- Accept millisecond timestamp rounding and align standard PSTH to nearest recorded samples. Complete trials only; report aligned onset.
+# Cavera Web — Release History
 
-## Web 0.8.7
+Research beta · Scientific validation is ongoing.
 
-- Continuous recording activity quantification, six graph choices, synthetic example, optional smoothing, consistent thresholds and Methods documentation.
+## Web v0.8.8.4 — Analysis Mode Selection Fix
 
-## Web 0.8.5.1
+- Corrected analysis mode selection and persistence.
+- Ensured full-recording visualization bypasses PSTH trial validation, baseline calculations and response detection.
 
-- Correct stimulus frame mapping, timing preview, no-valid-trial diagnostics and manual raw thresholds.
-- Improve contributor cards, citation formats and mathematical methods.
+## Web v0.8.8.3 — Full Recording Stimulus Visualization
 
-## Web 0.8.5
+- Added full-length combined, stacked and individual ROI traces with stimulus onset markers.
+- Enabled visualization without baseline normalization, threshold detection or trial averaging.
+- Supported visual inspection of rapid repeated stimulation recordings.
+- Quantitative rapid-stimulation analysis remains pending.
 
-- Automatic trial thresholds and PSTH markers in stimulus-evoked analysis.
-- Frame timing conversion, startup indicator and contributor credits.
+## Web v0.8.8.2 — Experimental Data Compatibility
 
-## Web v0.8.4 — Scientific guidance
+- Improved compatibility with millisecond-rounded experimental timestamps.
+- Added nearest recorded sample alignment for stimulus onsets.
+- Improved sampling frequency estimation and stimulus timing diagnostics.
+- Retained complete PSTH trials and reported aligned onset times.
 
-- Contextual stimulus help, screening input validation, calculation progress and readable error dialogs.
+## Web v0.8.8.1 — Simplified Standard PSTH
 
-## Web 0.8.2
+- Introduced the reference PSTH protocol based on Fang-Yu Hsu's MATLAB methodology.
+- Preserved original exported fluorescence values without additional normalization.
+- Added a 50-frame threshold reference and automatic threshold calculation.
+- Simplified stimulus configuration and moved advanced scientific settings out of the standard workflow.
+- Introduced compact ROI panels with black mean traces, light-blue individual trials and red response markers.
+- Exact numerical equivalence with MATLAB remains under investigation.
 
-- Improve multi-stimulus subplot spacing, shared Y scales, condition colors and figure export height.
+## Web v0.8.8 — Longitudinal Multi-Stimulus Analysis
 
-## Web 0.8.1
+- Added multi-day and multi-stimulus experimental designs.
+- Introduced recording-level animal, FOV and imaging depth metadata.
+- Added independent neuronal identity confirmations across stimuli and experimental days.
+- Supported explicit ROI identity mapping and missing observations.
+- Introduced descriptive longitudinal progression, response heatmaps and daily sensory classification.
 
-- Added descriptive sensory classification, overlap plots, review and regular timing.
+## Web v0.8.7 — Calcium Activity Quantification
 
-# Web 0.7.4
+- Introduced activity quantification within Continuous recording.
+- Added activity traces, AUC, time above threshold, active percentage, maximum amplitude and mean amplitude.
+- Introduced optional low-pass smoothing and configurable activity thresholds.
+- Added a synthetic activity dataset.
+- Expanded the mathematical Methods library and documented scientific limitations.
 
-- Added Windows desktop beta release link. Desktop package requires separate Windows build and testing.
+## Web v0.8.6 — Advanced Figure Studio and Stacked ROI Traces
 
-# Cavera Web release history
+- Introduced vertically stacked ROI traces with adjustable spacing and display-only baseline correction.
+- Added customizable response markers, stimulus lines and threshold lines.
+- Introduced horizontal time and vertical amplitude scale bars.
+- Added context-sensitive Figure Studio controls.
+- Enabled optional graph titles, subtitles, axis titles and tick labels.
+- Added enlarged graph viewing and linked figure tabs with PNG export.
+- Simplified stimulus timing to seconds or recorded frame numbers.
 
-Research beta. This history summarizes the reported development milestones; it is not an independently audited Git history.
+## Web v0.8.5.1 — Scientific Corrections and Academic Presentation
+
+- Corrected stimulus frame mapping and timing previews.
+- Improved invalid-trial diagnostics and manual raw-fluorescence thresholds.
+- Redesigned developer and scientific contributor profiles.
+- Added interactive APA, Vancouver and BibTeX citation formats.
+- Improved mathematical equation rendering in Methods.
+
+## Web v0.8.5 — Automatic Threshold and PSTH
+
+- Introduced automatic trial thresholds and PSTH response markers.
+- Added configurable baseline center and SD multiplier.
+- Introduced frame-based stimulus timing.
+- Added full-length individual ROI response panels.
+- Introduced the application initialization loading indicator.
+- Expanded scientific contributor credits and academic citations.
+
+## Web v0.8.4 — Scientific Guidance and Reliability
+
+- Added contextual scientific information icons.
+- Improved stimulus configuration and numerical input validation.
+- Introduced understandable error dialogs with expandable technical details.
+- Added calculation progress indicators and recovery after calculation errors.
+
+## Web v0.8.3 — Workspace Management and User Experience
+
+- Introduced three-dot workspace menus.
+- Added keyboard deletion and multiple-workspace selection.
+- Improved workspace renaming and bulk deletion.
+- Added Save As dialogs for projects, figures, CSV files and reports.
+- Introduced session recovery dialogs.
+- Improved experimental metadata and suggested workspace names.
+- Updated documentation and relocated Windows download options to About.
+
+## Web v0.8.2 — Multi-Stimulus Visualization Refinements
+
+- Improved subplot spacing and axis title positioning.
+- Added shared Y-axis scaling and condition colors.
+- Improved figure export dimensions.
+
+## Web v0.8.1 — Sensory Response Classification
+
+- Introduced descriptive sensory response classification.
+- Added sensory overlap visualizations and classification review.
+- Improved regular stimulus timing configuration.
+
+## Web v0.8.0 — Multi-Stimulus Comparison
+
+- Introduced matched-ROI comparisons across multiple sensory stimuli.
+- Added recording-specific timing and response screening settings.
+- Introduced condition heatmaps and mean response plots.
+- Added direct Windows portable download and release history links.
+- Expanded synthetic regression tests and neuronal identity safeguards.
+
+## Web v0.7.4 — Windows Desktop Availability
+
+- Added Windows desktop beta download links.
+- Documented separate Windows packaging and testing requirements.
+
+## Earlier Releases
 
 | Version | Main changes |
 |---|---|
-| 0.7.3 | Interactive About center, compact theme switch and documentation deployment |
-| 0.7.2 | Multi-line fluorescence branding; collapsible synthetic examples |
-| 0.7.1 | IndexedDB session recovery; module typography |
-| 0.7.0 | Synthetic examples, regression tests and deployment staging |
-| 0.6.0 | Portable projects, metadata, methods and HTML review reports |
-| 0.5.1 | Control comparison, timing-dependent controls and graph proportions |
-| 0.5.0 | Stimulus alignment, batch screening and response panels |
-| 0.4.0 | Figure Studio and figure exports |
-| 0.3.0 | Multiple workspaces, navigation and contextual help |
-| 0.2.0 | Shared engine packaging and automated build checks |
-| 0.1.1 | Browser Excel dependency initialization fix |
-| 0.1.0 | Initial browser prototype |
+| v0.7.3 | Interactive About center, compact theme switch and documentation deployment |
+| v0.7.2 | Multi-line fluorescence branding and collapsible synthetic examples |
+| v0.7.1 | IndexedDB session recovery and module typography |
+| v0.7.0 | Synthetic examples, regression tests and deployment staging |
+| v0.6.0 | Portable projects, experimental metadata, methods and HTML review reports |
+| v0.5.1 | Control comparison, timing-dependent controls and graph proportions |
+| v0.5.0 | Stimulus alignment, batch screening and response panels |
+| v0.4.0 | Figure Studio and figure exports |
+| v0.3.0 | Multiple workspaces, navigation and contextual help |
+| v0.2.0 | Shared scientific engine packaging and automated build checks |
+| v0.1.1 | Browser Excel dependency initialization fix |
+| v0.1.0 | Initial browser prototype |
 
-## Deployment maintenance
+## Deployment Infrastructure
 
-A manually triggered GitHub Actions publishing workflow has been configured and successfully executed. It is a deployment infrastructure change, not a new application version. End-to-end publication of a changed version remains to be verified.
+- GitHub Actions-based deployment to the public Cavera Web repository.
+- Automated scientific regression tests and deployment package verification.
+- Separation of development source code from public application files.
 
-## Web 0.8.0
+## Scientific Validation Notice
 
-- Added matched-ROI multi-stimulus comparison with per-recording timing and screening settings, condition heatmaps and mean response plots.
-- Added direct Windows portable download and separate release history link.
-- Added synthetic regression tests for missing ROIs, response metrics and identity safeguards.
+Cavera is a research beta. Software functionality has been tested using synthetic and experimental recordings, but independent numerical benchmarking, longitudinal experimental validation and biological replicate-level statistical validation remain ongoing.
 
-## Web 0.8.3
-Workspace management and documentation refinements.
+The web and Windows desktop editions may have different version numbers and available features.
 
-## Web 0.8.6 — Stacked traces and Figure Studio
-
-Stacked ROI traces display imported signals (first included recording in interval analysis), with display-only centering and shared amplitude spacing. Stimulus analysis adds trial-specific threshold markers. Scale bars use seconds and imported signal units. Recording frame numbers require an explicit Frame column; seconds remain the default. Figure Studio has contextual controls and optional titles. Enlarge within the page or open a linked figure tab; keep the original workspace open. The separate tab supports PNG download.
-
-## 0.8.8
-- Longitudinal multi-stimulus design, recording metadata, explicit ROI mapping, descriptive progression and daily classification.
-
-## 0.8.8.2
-- Dedicated standard PSTH protocol with sample-exact extraction and automatic threshold; simplified stimulus controls and compact panels. Experimental comparison pending.
+This release history summarizes development milestones and is not an independently audited Git history.

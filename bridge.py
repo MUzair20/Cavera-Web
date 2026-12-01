@@ -97,6 +97,18 @@ def stimulus_calculate(config):
     global results, settings
     results=None; settings=None
     c=json.loads(config)
+    if c.get('detection',{}).get('mode')=='Full recording':
+        import numpy as np
+        r=records[c['record']]; t=r.data.Time.to_numpy(float)
+        v=np.asarray(c['times'],float)
+        if not len(v) or not np.isfinite(v).all() or np.any(np.diff(v)<=0) or v[0]<t[0] or v[-1]>t[-1]:
+            raise ValueError('Stimulus onsets must be increasing and within the recording.')
+        c.update(method='Raw'); sig=signals(r,c['channel'])
+        if not c['rois'] or any(i not in sig.columns for i in c['rois']): raise ValueError('Select available ROIs.')
+        detail=[dict(ROI=i,time=float(x),signal=float(y) if np.isfinite(y) else None) for i in c['rois'] for x,y in zip(t,sig[i])]
+        summary=[dict(ROI=i,samples=len(t),stimulus_count=len(v)) for i in c['rois']]
+        results=(detail,summary); settings=c
+        return json.dumps([detail,summary])
     if c['method'] not in ('F/F0','Delta F/F0','Raw'): raise ValueError('Choose normalized fluorescence for screening.')
     if not 0<c['threshold'] or not 0<=c['probability']<=100: raise ValueError('Invalid screening criteria.')
     r=records[c['record']]
@@ -110,6 +122,19 @@ def stimulus_calculate(config):
     return json.dumps([json.loads(detail.to_json(orient='records')),json.loads(summary.to_json(orient='records'))])
 
 def stimulus_figure(kind,error,roi,columns,shared,show_trials):
+    if settings.get('detection',{}).get('mode')=='Full recording':
+        import plotly.graph_objects as go
+        r=records[settings['record']]; sig=signals(r,settings['channel']); t=r.data.Time.tolist()
+        if kind=='Stacked ROI traces':
+            from visualization.stacked import stacked
+            return stacked(r,settings['channel'],settings['rois'],settings['times'],{},'Raw',0).to_json()
+        if kind=='Combined traces':
+            f=go.Figure()
+            for i in settings['rois']: f.add_scatter(x=t,y=sig[i].tolist(),mode='lines',name=f'ROI {i}')
+            for onset in settings['times']: f.add_vline(x=onset,line_color='red',name='Stimulus onset')
+            f.update_layout(title='Full recording with stimulus markers',xaxis_title='Time (s)',yaxis_title='Imported signal')
+            return f.to_json()
+        if kind!='Full-length ROI panels': raise ValueError('Choose a full-recording graph.')
     if kind=='Stacked ROI traces':
         from visualization.stacked import stacked
         r=records[settings['record']]
@@ -197,6 +222,18 @@ def multi_calculate(config):
     c=json.loads(config); results=None; settings=None
     conditions=c['conditions']; rois=c['rois']
     if not c['confirmed'] or len(conditions)<2 or not rois: raise ValueError('Select at least two conditions and confirm matched cells.')
+    if c.get('detection',{}).get('mode')=='Full recording':
+        import numpy as np
+        r=records[c['record']]; t=r.data.Time.to_numpy(float)
+        v=np.asarray(c['times'],float)
+        if not len(v) or not np.isfinite(v).all() or np.any(np.diff(v)<=0) or v[0]<t[0] or v[-1]>t[-1]:
+            raise ValueError('Stimulus onsets must be increasing and within the recording.')
+        c.update(method='Raw'); sig=signals(r,c['channel'])
+        if not c['rois'] or any(i not in sig.columns for i in c['rois']): raise ValueError('Select available ROIs.')
+        detail=[dict(ROI=i,time=float(x),signal=float(y) if np.isfinite(y) else None) for i in c['rois'] for x,y in zip(t,sig[i])]
+        summary=[dict(ROI=i,samples=len(t),stimulus_count=len(v)) for i in c['rois']]
+        results=(detail,summary); settings=c
+        return json.dumps([detail,summary])
     if c['method'] not in ('F/F0','Delta F/F0'): raise ValueError('Select normalized fluorescence.')
     names=[a['name'].strip() for a in conditions]
     if any(not n for n in names) or len(set(names))!=len(names): raise ValueError('Use unique condition names.')
