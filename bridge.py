@@ -91,7 +91,7 @@ def stimulus_timing(record, values, units):
             idx=v.astype(int)-base
             if np.any(idx>=len(t)): raise ValueError('Stimulus frame outside recording.')
             v=t[idx]
-    return json.dumps(dict(times=v.tolist(),start=float(t[0]),end=float(t[-1]),fps=float(1/np.median(np.diff(t)))))
+    return json.dumps(dict(times=v.tolist(),start=float(t[0]),end=float(t[-1]),fps=float((len(t)-1)/(t[-1]-t[0]))))
 
 def stimulus_calculate(config):
     global results, settings
@@ -100,6 +100,8 @@ def stimulus_calculate(config):
     if c['method'] not in ('F/F0','Delta F/F0','Raw'): raise ValueError('Choose normalized fluorescence for screening.')
     if not 0<c['threshold'] or not 0<=c['probability']<=100: raise ValueError('Invalid screening criteria.')
     r=records[c['record']]
+    if c.get('detection',{}).get('mode')=='Standard PSTH':
+        c.update(channel='Exported trace',method='Raw',pre=2,post=7,baseline=[-2,0])
     threshold=c['threshold']/100+(1 if c['method']=='F/F0' else 0)
     trials,summary=batch(r,c['channel'],c['rois'],c['times'],c['pre'],c['post'],c['baseline'],c['method'],threshold,c['excluded'],c['probability']/100,c['minimum'],c.get('detection'))
     results=(trials,summary); settings=c
@@ -122,14 +124,25 @@ def stimulus_figure(kind,error,roi,columns,shared,show_trials):
             for onset in settings['times']: f.add_vline(x=onset,line_color='red',**kw)
             f.update_xaxes(title_text='Time (s)' if i+cols>=len(ids) else '',**kw); f.update_yaxes(title_text='Imported signal' if i%cols==0 else '',**kw)
         f.update_layout(title='Full-length imported ROI traces',meta={'cavera_multi_panels':True,'rows':nr}); return f.to_json()
-    f=build_stimulus(*results,roi,settings['method'],kind,error,columns,shared,show_trials)
-    if settings.get('detection',{}).get('mode')=='Automatic' and kind in ('ROI mean panels','Trial overlay'):
+    standard=settings.get('detection',{}).get('mode')=='Standard PSTH'
+    f=build_stimulus(*results,roi,settings['method'],kind,'None' if standard else error,columns,shared,show_trials)
+    if standard and kind=='ROI mean panels':
+        f.update_layout(showlegend=False,meta={'reference_psth':True})
+        f.update_yaxes(title_text='Imported trace')
+        for i in range(len([v for v in results[0].values() if len(v[1])])):
+            if i%columns: f.update_yaxes(title_text='',row=i//columns+1,col=i%columns+1)
+            if i+columns<len([v for v in results[0].values() if len(v[1])]): f.update_xaxes(title_text='',row=i//columns+1,col=i%columns+1)
+        for tr in f.data:
+            tr.showlegend=False
+            if tr.meta=='trial': tr.line.color='#8cbfff'; tr.opacity=.8
+            else: tr.line.color='black'; tr.meta='psth_mean'
+    if settings.get('detection',{}).get('mode')in ('Automatic','Standard PSTH') and kind in ('ROI mean panels','Trial overlay'):
         import numpy as np
         valid={r:v for r,v in results[0].items() if len(v[1])}
         chosen=list(valid) if kind=='ROI mean panels' else [roi if roi in valid else next(iter(valid))]
         cols=min(max(1,columns),len(valid))
         for i,r in enumerate(chosen):
-            g,a,d=valid[r]; thr=d.loc[d.status=='Included','threshold'].mean(); m=a.mean(axis=0); hit=(g>0)&(m>thr)
+            g,a,d=valid[r]; thr=d.loc[d.status=='Included','threshold'].mean(); m=np.nanmean(a,axis=0); hit=(g>0)&(m>thr)
             kw=dict(row=i//cols+1,col=i%cols+1) if kind=='ROI mean panels' else {}
             f.add_scatter(x=g[hit],y=m[hit],mode='markers',marker=dict(color='red',size=6),name='Above threshold',meta='response_marker',showlegend=False,**kw)
             f.add_hline(y=thr,line_color='red',line_dash='dash',name='threshold',**kw)

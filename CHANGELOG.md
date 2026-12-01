@@ -1,3 +1,6 @@
+## 0.8.8.2
+- Accept millisecond timestamp rounding and align standard PSTH to nearest recorded samples. Complete trials only; report aligned onset.
+
 ## Web 0.8.7
 
 - Continuous recording activity quantification, six graph choices, synthetic example, optional smoothing, consistent thresholds and Methods documentation.
@@ -66,3 +69,6 @@ Stacked ROI traces display imported signals (first included recording in interva
 
 ## 0.8.8
 - Longitudinal multi-stimulus design, recording metadata, explicit ROI mapping, descriptive progression and daily classification.
+
+## 0.8.8.2
+- Dedicated standard PSTH protocol with sample-exact extraction and automatic threshold; simplified stimulus controls and compact panels. Experimental comparison pending.
