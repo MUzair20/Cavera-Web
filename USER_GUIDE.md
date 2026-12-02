@@ -129,3 +129,6 @@ Search or filter by category, then open a method card. Close the side panel to r
 ### Full recording axis units
 
 Choose stimulus input units according to the experimental log. In Figure Studio choose X-axis display units independently. Frames require a valid Frame column. Time-based events between samples are displayed at fractional frame coordinates. Heatmap cells are centered on recorded samples; stimulus markers indicate events, not response peaks. Horizontal stacked scale bars retain seconds as their physical unit.
+
+## Phasor Handler metadata
+In Stimulus-evoked analysis, select Full recording, import TXT, select the recording, open Phasor Handler metadata, and attach its JSON. Confirm folder identity, select timing reference and optional shading/labels, click Apply metadata timing, then Calculate. Repeat for each recording. Both uses programmed times for the primary markers. Metadata matching checks timestamps but cannot establish identity alone. No pickle import or rapid-stimulation quantification.

@@ -2,6 +2,11 @@
 
 Research beta; scientific validation is ongoing.
 
+## Web v0.8.9.2 - Phasor metadata import
+
+- Attach validated JSON to each recording; select programmed or associated-frame timing, or compare both in full recording mode.
+- Optional duration shading and stimulus labels.
+
 ## Web v0.8.9.1 - Timing and axis accuracy
 
 - Separate full-recording display units from stimulus input units; convert traces and stimulus markers together using recorded coordinates.

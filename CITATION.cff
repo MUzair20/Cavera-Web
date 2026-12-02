@@ -12,7 +12,7 @@ authors:
   - family-names: Lee
     given-names: Kuo-Sheng
     affiliation: "Institute of Biomedical Sciences, Academia Sinica, Taipei, Taiwan"
-version: "0.8.9.1"
+version: "0.8.9.2"
 url: "https://muzair20.github.io/Cavera-Web/"
 repository-code: "https://github.com/MUzair20/Cavera-Web"
 abstract: "Browser-based research software for calcium imaging ROI trace analysis, stimulus alignment, descriptive comparisons and scientific visualization."

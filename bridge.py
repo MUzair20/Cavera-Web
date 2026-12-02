@@ -427,3 +427,10 @@ def longitudinal_figure(kind,error,metric):
             f.add_scatter(x=days,y=s.tolist(),mode='lines+markers',connectgaps=False,name=' / '.join(map(str,key)),error_y=dict(array=e.reindex(days).tolist(),visible=True) if e is not None else None)
         f.update_layout(yaxis_title=metric)
     f.update_layout(title=kind,xaxis_title='Experimental day'); return f.to_json()
+
+def phasor_metadata(record, payload):
+    from analysis.phasor_metadata import validate_phasor
+    r=records[int(record)]
+    cols=[c for c in r.data.columns if c.lower()=='frame']
+    if len(cols)!=1: raise ValueError('Metadata requires explicit Frame labels.')
+    return json.dumps(validate_phasor(json.loads(payload),r.data.Time.tolist(),r.data[cols[0]].tolist()))
