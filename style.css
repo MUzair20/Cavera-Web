@@ -24,3 +24,5 @@ header #theme{margin-left:auto}.desktopActions{display:flex;justify-content:cent
 .expandedFigure{position:fixed!important;inset:0;z-index:1000;background:var(--panel,#19212b);padding:20px;overflow:auto;display:grid;grid-template-columns:minmax(200px,280px) minmax(0,1fr)}
 .expandedFigure:has(#studio[hidden]){grid-template-columns:1fr}
 .expandedFigure #plot{min-height:70vh}
+
+.methodCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.methodCards button{text-align:left;min-height:84px;display:flex;flex-direction:column;justify-content:center;gap:8px}.methodCards small{opacity:.8}#methodDrawer{position:fixed;inset:0 0 0 auto;margin:0;width:min(50vw,760px);max-width:100vw;height:100dvh;max-height:100dvh;box-sizing:border-box;padding:20px;overflow:auto}#methodDrawer::backdrop{background:#0006}.methodDrawerHead{display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:0;background:inherit;z-index:1}#methodDetail{overflow-wrap:anywhere}#methodDetail math{max-width:100%;overflow:auto}@media(max-width:700px){#methodDrawer{width:100vw}}

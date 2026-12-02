@@ -134,6 +134,12 @@ def stimulus_figure(kind,error,roi,columns,shared,show_trials):
             for onset in settings['times']: f.add_vline(x=onset,line_color='red',name='Stimulus onset')
             f.update_layout(title='Full recording with stimulus markers',xaxis_title='Time (s)',yaxis_title='Imported signal')
             return f.to_json()
+        if kind=='ROI heatmap':
+            ids=settings['rois']
+            f=go.Figure(go.Heatmap(x=t,y=[f'ROI {i}' for i in ids],z=[sig[i].tolist() for i in ids],colorscale='Viridis',colorbar=dict(title='Imported signal'),connectgaps=False))
+            for onset in settings['times']: f.add_vline(x=onset,line_color='red',name='Stimulus onset')
+            f.update_layout(title='Full recording ROI heatmap',xaxis_title='Time (s)',yaxis_title='ROI',yaxis=dict(autorange='reversed',type='category'))
+            return f.to_json()
         if kind!='Full-length ROI panels': raise ValueError('Choose a full-recording graph.')
     if kind=='Stacked ROI traces':
         from visualization.stacked import stacked
