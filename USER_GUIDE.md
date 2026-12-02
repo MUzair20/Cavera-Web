@@ -132,3 +132,6 @@ Choose stimulus input units according to the experimental log. In Figure Studio 
 
 ## Phasor Handler metadata
 In Stimulus-evoked analysis, select Full recording, import TXT, select the recording, open Phasor Handler metadata, and attach its JSON. Confirm folder identity, select timing reference and optional shading/labels, click Apply metadata timing, then Calculate. Repeat for each recording. Both uses programmed times for the primary markers. Metadata matching checks timestamps but cannot establish identity alone. No pickle import or rapid-stimulation quantification.
+
+## Native fluorescence in full recording mode
+Choose ΔF/F₀, (Fg − F₀g)/Fr, Fg or Fr. F₀g is the median of finite green samples strictly before the first onset (programmed onset when Phasor metadata is applied), at least three samples and positive reference required. Nonpositive red denominators are missing. The summary reports reference values. Other modes retain existing methods.

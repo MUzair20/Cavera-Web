@@ -1,3 +1,4 @@
+from analysis.native_fluorescence import measure, LABELS
 import json, tempfile
 from pathlib import Path
 from data_io.importer import read_file,sort_recordings
@@ -106,10 +107,10 @@ def stimulus_calculate(config):
         v=np.asarray(c['times'],float)
         if not len(v) or not np.isfinite(v).all() or np.any(np.diff(v)<=0) or v[0]<t[0] or v[-1]>t[-1]:
             raise ValueError('Stimulus onsets must be increasing and within the recording.')
-        c.update(method='Raw'); sig=signals(r,c['channel'])
+        c.update(method='Raw'); first=(c.get('phasor') or {}).get('programmed',c['times'])[0]; sig,refs=measure(r,c['channel'],c['rois'],first); c['native_reference']=refs
         if not c['rois'] or any(i not in sig.columns for i in c['rois']): raise ValueError('Select available ROIs.')
         detail=[dict(ROI=i,time=float(x),signal=float(y) if np.isfinite(y) else None) for i in c['rois'] for x,y in zip(t,sig[i])]
-        summary=[dict(ROI=i,samples=len(t),stimulus_count=len(v)) for i in c['rois']]
+        summary=[dict(ROI=i,samples=len(t),stimulus_count=len(v),measurement=LABELS[c['channel']],**refs.get(i,{})) for i in c['rois']]
         results=(detail,summary); settings=c
         return json.dumps([detail,summary])
     if c['method'] not in ('F/F0','Delta F/F0','Raw'): raise ValueError('Choose normalized fluorescence for screening.')
@@ -138,19 +139,19 @@ def full_figure_json(f, record):
 def stimulus_figure(kind,error,roi,columns,shared,show_trials):
     if settings.get('detection',{}).get('mode')=='Full recording':
         import plotly.graph_objects as go
-        r=records[settings['record']]; sig=signals(r,settings['channel']); t=r.data.Time.tolist()
+        r=records[settings['record']]; sig,_=measure(r,settings['channel'],settings['rois'],(settings.get('phasor') or {}).get('programmed',settings['times'])[0]); t=r.data.Time.tolist(); label=LABELS[settings['channel']]
         if kind=='Stacked ROI traces':
             from visualization.stacked import stacked
-            return full_figure_json(stacked(r,settings['channel'],settings['rois'],settings['times'],{},'Raw',0),r)
+            f=stacked(r,settings['channel'],settings['rois'],settings['times'],{},'Raw',0,signal_data=sig); f.update_yaxes(title_text=label+' + display offset'); return full_figure_json(f,r)
         if kind=='Combined traces':
             f=go.Figure()
             for i in settings['rois']: f.add_scatter(x=t,y=sig[i].tolist(),mode='lines',name=f'ROI {i}')
             for onset in settings['times']: f.add_vline(x=onset,line_color='red',name='Stimulus onset')
-            f.update_layout(title='Full recording with stimulus markers',xaxis_title='Time (s)',yaxis_title='Imported signal')
+            f.update_layout(title='Full recording with stimulus markers',xaxis_title='Time (s)',yaxis_title=label)
             return full_figure_json(f,r)
         if kind=='ROI heatmap':
             ids=settings['rois']
-            f=go.Figure(go.Heatmap(x=t,y=[f'ROI {i}' for i in ids],z=[sig[i].tolist() for i in ids],colorscale='Viridis',colorbar=dict(title='Imported signal'),connectgaps=False,zsmooth=False))
+            f=go.Figure(go.Heatmap(x=t,y=[f'ROI {i}' for i in ids],z=[sig[i].tolist() for i in ids],colorscale='Viridis',colorbar=dict(title=label),connectgaps=False,zsmooth=False))
             for onset in settings['times']: f.add_vline(x=onset,line_color='red',name='Stimulus onset')
             f.update_layout(title='Full recording ROI heatmap',xaxis_title='Time (s)',yaxis_title='ROI',yaxis=dict(autorange='reversed',type='category'))
             return full_figure_json(f,r)
@@ -162,12 +163,12 @@ def stimulus_figure(kind,error,roi,columns,shared,show_trials):
     if kind=='Full-length ROI panels':
         from plotly.subplots import make_subplots
         import numpy as np
-        rr=records[settings['record']]; t=rr.data.Time.to_numpy(float); sig=signals(rr,settings['channel']); ids=settings['rois']; cols=min(max(1,columns),len(ids)); nr=(len(ids)+cols-1)//cols
+        rr=records[settings['record']]; t=rr.data.Time.to_numpy(float); full=settings.get('detection',{}).get('mode')=='Full recording'; sig=measure(rr,settings['channel'],settings['rois'],(settings.get('phasor') or {}).get('programmed',settings['times'])[0])[0] if full else signals(rr,settings['channel']); ids=settings['rois']; cols=min(max(1,columns),len(ids)); nr=(len(ids)+cols-1)//cols
         f=make_subplots(rows=nr,cols=cols,subplot_titles=[f'ROI {r}' for r in ids],vertical_spacing=min(.12,.5/nr))
         for i,r in enumerate(ids):
             kw=dict(row=i//cols+1,col=i%cols+1); f.add_scatter(x=t,y=sig[r].to_numpy(float),name=f'ROI {r}',showlegend=False,**kw)
             for onset in settings['times']: f.add_vline(x=onset,line_color='red',**kw)
-            f.update_xaxes(title_text='Time (s)' if i+cols>=len(ids) else '',**kw); f.update_yaxes(title_text='Imported signal' if i%cols==0 else '',**kw)
+            f.update_xaxes(title_text='Time (s)' if i+cols>=len(ids) else '',**kw); f.update_yaxes(title_text=(LABELS[settings['channel']] if full else 'Imported signal') if i%cols==0 else '',**kw)
         f.update_layout(title='Full-length imported ROI traces',meta={'cavera_multi_panels':True,'rows':nr}); return full_figure_json(f,rr) if settings.get('detection',{}).get('mode')=='Full recording' else f.to_json()
     standard=settings.get('detection',{}).get('mode')=='Standard PSTH'
     f=build_stimulus(*results,roi,settings['method'],kind,'None' if standard else error,columns,shared,show_trials)
@@ -248,10 +249,10 @@ def multi_calculate(config):
         v=np.asarray(c['times'],float)
         if not len(v) or not np.isfinite(v).all() or np.any(np.diff(v)<=0) or v[0]<t[0] or v[-1]>t[-1]:
             raise ValueError('Stimulus onsets must be increasing and within the recording.')
-        c.update(method='Raw'); sig=signals(r,c['channel'])
+        c.update(method='Raw'); first=(c.get('phasor') or {}).get('programmed',c['times'])[0]; sig,refs=measure(r,c['channel'],c['rois'],first); c['native_reference']=refs
         if not c['rois'] or any(i not in sig.columns for i in c['rois']): raise ValueError('Select available ROIs.')
         detail=[dict(ROI=i,time=float(x),signal=float(y) if np.isfinite(y) else None) for i in c['rois'] for x,y in zip(t,sig[i])]
-        summary=[dict(ROI=i,samples=len(t),stimulus_count=len(v)) for i in c['rois']]
+        summary=[dict(ROI=i,samples=len(t),stimulus_count=len(v),measurement=LABELS[c['channel']],**refs.get(i,{})) for i in c['rois']]
         results=(detail,summary); settings=c
         return json.dumps([detail,summary])
     if c['method'] not in ('F/F0','Delta F/F0'): raise ValueError('Select normalized fluorescence.')

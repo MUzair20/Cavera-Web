@@ -5,7 +5,7 @@ Explore · Quantify · Visualize
 
 [Launch Cavera Web](https://muzair20.github.io/Cavera-Web/) | [User guide](USER_GUIDE.md) | [Citation](CITATION.cff) | [Release history](CHANGELOG.md)
 
-**Version:** Web 0.8.9.2 — research beta
+**Version:** Web 0.8.9.3 — research beta
 
 Cavera is a browser-based platform for exploring, quantifying and visualizing ROI fluorescence traces from calcium imaging experiments. It is designed for biologists studying neural and cellular dynamics, including sensory stimulation and treatment comparisons.
 
@@ -38,6 +38,18 @@ Open the [web application](https://muzair20.github.io/Cavera-Web/) in Chrome. Wa
 Cavera analyzes exported fluorescence traces, not raw microscopy movies. Fluorescence is an indirect measure of calcium dynamics and is not a direct measure of neuronal firing. ROI-level variability does not establish animal-level uncertainty. Candidate screening is descriptive, not proof of stimulus responsiveness. Formal inferential statistics and comprehensive independent scientific validation remain pending.
 
 The application is designed to process recordings locally in the browser. External libraries require network access; comprehensive network privacy verification is pending. Local recovery stores experimental traces in the browser profile. Disable it on shared computers where appropriate. Do not publish experimental files or saved projects in GitHub repositories.
+
+## Developer and credits
+
+**Mohammad Uzair** — project developer, scientific requirements, experimental workflow design and laboratory testing. [GitHub profile](https://github.com/MUzair20).
+
+Software development was assisted by OpenAI ChatGPT. Cavera builds on Python, NumPy, pandas, openpyxl, Plotly and Pyodide; the desktop prototype also uses PySide6. These projects retain their respective licenses and attribution requirements.
+
+## Citation
+
+Uzair, M., Hsu, F.-Y., & Lee, K.-S. (2026). *Cavera: Calcium Imaging & Neural Dynamics* (Web version 0.8.9.3) [Computer software, research beta]. https://muzair20.github.io/Cavera-Web/
+
+See `CITATION.cff` for machine-readable citation metadata. Cite the version actually used in your analysis. No DOI or peer-reviewed software publication is claimed.
 
 ## License
 

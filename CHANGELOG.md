@@ -2,6 +2,11 @@
 
 Research beta; scientific validation is ongoing.
 
+## Web v0.8.9.3 — Native fluorescence visualization
+
+- Full recording mode calculates four explicit measurements from green/red columns, with a pre-first-stimulus median reference for normalized signals.
+- Heatmaps and trace plots use the same values; other analysis modes retain existing protocols.
+
 ## Web v0.8.9.2 - Phasor metadata import
 
 - Attach validated JSON to each recording; select programmed or associated-frame timing, or compare both in full recording mode.
