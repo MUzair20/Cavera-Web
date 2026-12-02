@@ -107,7 +107,7 @@ def stimulus_calculate(config):
         v=np.asarray(c['times'],float)
         if not len(v) or not np.isfinite(v).all() or np.any(np.diff(v)<=0) or v[0]<t[0] or v[-1]>t[-1]:
             raise ValueError('Stimulus onsets must be increasing and within the recording.')
-        c.update(method='Raw'); first=(c.get('phasor') or {}).get('programmed',c['times'])[0]; sig,refs=measure(r,c['channel'],c['rois'],first); c['native_reference']=refs
+        c.update(method='Raw'); first=(c.get('phasor') or {}).get('programmed',c['times'])[0]; sig,refs=measure(r,c['channel'],c['rois'],first,c.get('native_baseline')); c['native_reference']=refs
         if not c['rois'] or any(i not in sig.columns for i in c['rois']): raise ValueError('Select available ROIs.')
         detail=[dict(ROI=i,time=float(x),signal=float(y) if np.isfinite(y) else None) for i in c['rois'] for x,y in zip(t,sig[i])]
         summary=[dict(ROI=i,samples=len(t),stimulus_count=len(v),measurement=LABELS[c['channel']],**refs.get(i,{})) for i in c['rois']]
@@ -249,7 +249,7 @@ def multi_calculate(config):
         v=np.asarray(c['times'],float)
         if not len(v) or not np.isfinite(v).all() or np.any(np.diff(v)<=0) or v[0]<t[0] or v[-1]>t[-1]:
             raise ValueError('Stimulus onsets must be increasing and within the recording.')
-        c.update(method='Raw'); first=(c.get('phasor') or {}).get('programmed',c['times'])[0]; sig,refs=measure(r,c['channel'],c['rois'],first); c['native_reference']=refs
+        c.update(method='Raw'); first=(c.get('phasor') or {}).get('programmed',c['times'])[0]; sig,refs=measure(r,c['channel'],c['rois'],first,c.get('native_baseline')); c['native_reference']=refs
         if not c['rois'] or any(i not in sig.columns for i in c['rois']): raise ValueError('Select available ROIs.')
         detail=[dict(ROI=i,time=float(x),signal=float(y) if np.isfinite(y) else None) for i in c['rois'] for x,y in zip(t,sig[i])]
         summary=[dict(ROI=i,samples=len(t),stimulus_count=len(v),measurement=LABELS[c['channel']],**refs.get(i,{})) for i in c['rois']]

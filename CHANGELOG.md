@@ -1,5 +1,10 @@
 # Cavera Web release history
 
+## Web v0.8.9.4 — Explicit normalization baseline
+
+- Select initial baseline length in frames or seconds and mean or median reference. Preserve original exported trace as an alternative. Phasor equivalence remains unverified.
+
+
 Research beta; scientific validation is ongoing.
 
 ## Web v0.8.9.3 — Native fluorescence visualization
