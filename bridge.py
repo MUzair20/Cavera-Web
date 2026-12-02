@@ -91,7 +91,10 @@ def stimulus_timing(record, values, units):
             idx=v.astype(int)-base
             if np.any(idx>=len(t)): raise ValueError('Stimulus frame outside recording.')
             v=t[idx]
-    return json.dumps(dict(times=v.tolist(),start=float(t[0]),end=float(t[-1]),fps=float((len(t)-1)/(t[-1]-t[0]))))
+    cols=[c for c in r.data.columns if c.lower()=='frame']
+    labels=r.data[cols[0]].tolist() if len(cols)==1 else None
+    nearest=[int(np.argmin(np.abs(t-x))) if t[0]<=x<=t[-1] else None for x in v]
+    return json.dumps(dict(nearest_frames=[float(labels[i]) if labels is not None and i is not None else None for i in nearest],times=v.tolist(),start=float(t[0]),end=float(t[-1]),fps=float((len(t)-1)/(t[-1]-t[0]))))
 
 def stimulus_calculate(config):
     global results, settings
@@ -121,25 +124,36 @@ def stimulus_calculate(config):
     detail=pd.concat([d.assign(ROI=roi) for roi,(_,_,d) in trials.items()],ignore_index=True)
     return json.dumps([json.loads(detail.to_json(orient='records')),json.loads(summary.to_json(orient='records'))])
 
+def full_figure_json(f, record):
+    import numpy as np
+    t=record.data.Time.to_numpy(float)
+    cols=[c for c in record.data.columns if c.lower()=='frame']
+    frames=None
+    if len(cols)==1:
+        a=record.data[cols[0]].to_numpy(float)
+        if np.isfinite(a).all() and np.all(a==np.floor(a)) and np.all(np.diff(a)>0): frames=a.tolist()
+    f.update_layout(meta={**(f.layout.meta or {}), 'full_recording':True,'sample_times':t.tolist(),'sample_frames':frames})
+    return f.to_json()
+
 def stimulus_figure(kind,error,roi,columns,shared,show_trials):
     if settings.get('detection',{}).get('mode')=='Full recording':
         import plotly.graph_objects as go
         r=records[settings['record']]; sig=signals(r,settings['channel']); t=r.data.Time.tolist()
         if kind=='Stacked ROI traces':
             from visualization.stacked import stacked
-            return stacked(r,settings['channel'],settings['rois'],settings['times'],{},'Raw',0).to_json()
+            return full_figure_json(stacked(r,settings['channel'],settings['rois'],settings['times'],{},'Raw',0),r)
         if kind=='Combined traces':
             f=go.Figure()
             for i in settings['rois']: f.add_scatter(x=t,y=sig[i].tolist(),mode='lines',name=f'ROI {i}')
             for onset in settings['times']: f.add_vline(x=onset,line_color='red',name='Stimulus onset')
             f.update_layout(title='Full recording with stimulus markers',xaxis_title='Time (s)',yaxis_title='Imported signal')
-            return f.to_json()
+            return full_figure_json(f,r)
         if kind=='ROI heatmap':
             ids=settings['rois']
-            f=go.Figure(go.Heatmap(x=t,y=[f'ROI {i}' for i in ids],z=[sig[i].tolist() for i in ids],colorscale='Viridis',colorbar=dict(title='Imported signal'),connectgaps=False))
+            f=go.Figure(go.Heatmap(x=t,y=[f'ROI {i}' for i in ids],z=[sig[i].tolist() for i in ids],colorscale='Viridis',colorbar=dict(title='Imported signal'),connectgaps=False,zsmooth=False))
             for onset in settings['times']: f.add_vline(x=onset,line_color='red',name='Stimulus onset')
             f.update_layout(title='Full recording ROI heatmap',xaxis_title='Time (s)',yaxis_title='ROI',yaxis=dict(autorange='reversed',type='category'))
-            return f.to_json()
+            return full_figure_json(f,r)
         if kind!='Full-length ROI panels': raise ValueError('Choose a full-recording graph.')
     if kind=='Stacked ROI traces':
         from visualization.stacked import stacked
@@ -154,7 +168,7 @@ def stimulus_figure(kind,error,roi,columns,shared,show_trials):
             kw=dict(row=i//cols+1,col=i%cols+1); f.add_scatter(x=t,y=sig[r].to_numpy(float),name=f'ROI {r}',showlegend=False,**kw)
             for onset in settings['times']: f.add_vline(x=onset,line_color='red',**kw)
             f.update_xaxes(title_text='Time (s)' if i+cols>=len(ids) else '',**kw); f.update_yaxes(title_text='Imported signal' if i%cols==0 else '',**kw)
-        f.update_layout(title='Full-length imported ROI traces',meta={'cavera_multi_panels':True,'rows':nr}); return f.to_json()
+        f.update_layout(title='Full-length imported ROI traces',meta={'cavera_multi_panels':True,'rows':nr}); return full_figure_json(f,rr) if settings.get('detection',{}).get('mode')=='Full recording' else f.to_json()
     standard=settings.get('detection',{}).get('mode')=='Standard PSTH'
     f=build_stimulus(*results,roi,settings['method'],kind,'None' if standard else error,columns,shared,show_trials)
     if standard and kind=='ROI mean panels':

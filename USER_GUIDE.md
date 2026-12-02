@@ -125,3 +125,7 @@ In Stimulus-evoked analysis choose Full recording with stimulus markers. Select 
 
 ## Methods library
 Search or filter by category, then open a method card. Close the side panel to return to the same position.
+
+### Full recording axis units
+
+Choose stimulus input units according to the experimental log. In Figure Studio choose X-axis display units independently. Frames require a valid Frame column. Time-based events between samples are displayed at fractional frame coordinates. Heatmap cells are centered on recorded samples; stimulus markers indicate events, not response peaks. Horizontal stacked scale bars retain seconds as their physical unit.

@@ -2,6 +2,12 @@
 
 Research beta; scientific validation is ongoing.
 
+## Web v0.8.9.1 - Timing and axis accuracy
+
+- Separate full-recording display units from stimulus input units; convert traces and stimulus markers together using recorded coordinates.
+- Disable heatmap smoothing and show sample time and frame in hover details.
+- Report nearest recorded frames in the full-recording timing preview.
+
 ## Web v0.8.9 — Scientific interface and documentation
 
 - Add full-recording ROI heatmap with stimulus markers.
